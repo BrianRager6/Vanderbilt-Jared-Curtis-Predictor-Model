@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vanderbilt 2026 — The Curtis Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0c0c0d;
+    --charcoal: #17171a;
+    --charcoal-2: #1f2023;
+    --gold: #C9A24B;
+    --gold-bright: #E8C468;
+    --bone: #EDE7D9;
+    --bone-dim: #b8b2a4;
+    --win: #4a7c5a;
+    --loss: #9a4a3d;
+    --toss: #b8923d;
+    --line: #333335;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--bone);
+    font-family: 'Oswald', sans-serif;
+    min-height: 100vh;
+  }
+
+  ::selection { background: var(--gold); color: var(--black); }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    padding: 64px 24px 40px;
+    text-align: center;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(201,162,75,0.14), transparent 60%),
+      var(--black);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.25em;
+    font-size: 12px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 {
+    font-family: 'Anton', sans-serif;
+    font-weight: 400;
+    font-size: clamp(40px, 8vw, 84px);
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+    color: var(--bone);
+    text-transform: uppercase;
+  }
+
+  .hero h1 span {
+    color: var(--gold-bright);
+    display: block;
+  }
+
+  .hero-sub {
+    max-width: 620px;
+    margin: 20px auto 0;
+    color: var(--bone-dim);
+    font-size: 16px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .stat-block-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 36px auto 14px;
+    max-width: 720px;
+    text-align: left;
+    padding-left: 2px;
+  }
+  .stat-block-label:first-of-type { margin-top: 40px; }
+
+  .scoreboard {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin: 44px auto 0;
+    max-width: 720px;
+    flex-wrap: wrap;
+    border: 1px solid var(--line);
+    background: var(--charcoal);
+  }
+
+  .sb-cell {
+    flex: 1;
+    min-width: 150px;
+    padding: 22px 16px;
+    text-align: center;
+    border-right: 1px solid var(--line);
+  }
+  .sb-cell:last-child { border-right: none; }
+
+  .sb-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--bone-dim);
+    margin-bottom: 10px;
+  }
+
+  .sb-value {
+    font-family: 'Anton', sans-serif;
+    font-size: 40px;
+    color: var(--gold-bright);
+    line-height: 1;
+  }
+
+  .sb-value.market { color: var(--bone-dim); }
+
+  .sb-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--bone-dim);
+    margin-top: 8px;
+  }
+
+  /* ---------- WEEK NAV (ticket stubs) ---------- */
+  .week-nav-wrap {
+    padding: 36px 20px 0;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .week-nav-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--bone-dim);
+    margin-bottom: 14px;
+    padding-left: 4px;
+  }
+
+  .week-nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold) var(--charcoal);
+  }
+
+  .week-tab {
+    flex: 0 0 auto;
+    background: var(--charcoal);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 10px 16px;
+    cursor: pointer;
+    text-align: left;
+    position: relative;
+    min-width: 118px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    font-family: 'Oswald', sans-serif;
+  }
+
+  .week-tab::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 3px;
+    background: var(--line);
+    transition: background 0.15s ease;
+  }
+
+  .week-tab:hover { border-color: #4a4a4d; }
+
+  .week-tab.active {
+    background: var(--charcoal-2);
+    border-color: var(--gold);
+  }
+  .week-tab.active::before { background: var(--gold); }
+
+  .wt-week {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--bone-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .wt-opp {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--bone);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .wt-side {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    color: var(--bone-dim);
+    margin-top: 3px;
+  }
+
+  /* ---------- GAME CARD ---------- */
+  .game-panel {
+    max-width: 1100px;
+    margin: 28px auto 80px;
+    padding: 0 20px;
+  }
+
+  .card {
+    background: var(--charcoal);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 32px 32px 26px;
+    border-bottom: 1px solid var(--line);
+    background:
+      linear-gradient(180deg, rgba(201,162,75,0.05), transparent);
+  }
+
+  .matchup-title {
+    font-family: 'Anton', sans-serif;
+    font-size: clamp(28px, 4vw, 40px);
+    text-transform: uppercase;
+    color: var(--bone);
+    line-height: 1;
+  }
+
+  .matchup-title .vs {
+    color: var(--bone-dim);
+    font-size: 0.5em;
+    margin: 0 10px;
+    vertical-align: middle;
+  }
+
+  .matchup-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--bone-dim);
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .predicted-score {
+    text-align: right;
+  }
+
+  .ps-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--bone-dim);
+    margin-bottom: 6px;
+  }
+
+  .ps-value {
+    font-family: 'Anton', sans-serif;
+    font-size: 36px;
+    color: var(--gold-bright);
+  }
+
+  /* win prob meter */
+  .prob-section {
+    padding: 26px 32px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .prob-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .prob-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--bone-dim);
+  }
+
+  .prob-pct {
+    font-family: 'Anton', sans-serif;
+    font-size: 22px;
+  }
+
+  .meter-track {
+    height: 10px;
+    background: var(--black);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    transition: width 0.4s ease;
+  }
+
+  .prob-tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 2px;
+  }
+
+  .fpi-compare {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--bone-dim);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .fpi-compare strong { color: var(--bone); }
+  .fpi-diff { color: #7d7870; }
+
+  /* curtis stat grid */
+  .curtis-section {
+    padding: 30px 32px 36px;
+  }
+
+  .curtis-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .curtis-title {
+    font-family: 'Anton', sans-serif;
+    font-size: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--bone);
+  }
+
+  .curtis-title span { color: var(--gold); }
+
+  .curtis-context {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--bone-dim);
+    max-width: 380px;
+    text-align: right;
+    line-height: 1.5;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .rush-grid {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 60%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .stat-cell {
+    padding: 18px 10px;
+    text-align: center;
+    border-right: 1px solid var(--line);
+    background: var(--black);
+  }
+  .stat-cell:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Anton', sans-serif;
+    font-size: 26px;
+    color: var(--gold-bright);
+  }
+
+  .stat-key {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--bone-dim);
+    margin-top: 6px;
+  }
+
+  @media (max-width: 700px) {
+    .stat-grid { grid-template-columns: repeat(3, 1fr); }
+    .stat-cell:nth-child(3) { border-right: none; }
+    .stat-cell:nth-child(n+4) { border-top: 1px solid var(--line); }
+    .rush-grid { max-width: 100%; }
+    .rush-grid .stat-cell:nth-child(3) { border-right: none; }
+    .card-head { flex-direction: column; align-items: flex-start; }
+    .predicted-score { text-align: left; }
+  }
+
+  /* ---------- METHODOLOGY ---------- */
+  .method {
+    max-width: 1100px;
+    margin: 0 auto 80px;
+    padding: 0 20px;
+  }
+
+  .method-toggle {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--bone-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 12px 18px;
+    cursor: pointer;
+    border-radius: 3px;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+  }
+  .method-toggle:hover { border-color: var(--gold); color: var(--bone); }
+
+  .method-body {
+    display: none;
+    padding: 22px 4px 4px;
+    color: var(--bone-dim);
+    font-size: 14px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+  .method-body.open { display: block; }
+  .method-body p { margin-bottom: 14px; }
+  .method-body strong { color: var(--bone); font-weight: 600; }
+
+  footer {
+    text-align: center;
+    padding: 30px 20px 50px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: #55555a;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">Vanderbilt Football — 2026 Season</div>
+  <h1>The Curtis Project<span>Week-by-week model</span></h1>
+  <p class="hero-sub">A from-scratch predictive model projecting Jared Curtis's first season as Vanderbilt's
+  starter, built from a 21-player blue-chip freshman comp set and a Monte Carlo season simulation
+  weighted for schedule strength and roster continuity.</p>
+
+  <div class="stat-block-label">Jared Curtis — 2026 Season Projection</div>
+  <div class="scoreboard">
+    <div class="sb-cell">
+      <div class="sb-label">Passing Yards</div>
+      <div class="sb-value">2,407</div>
+      <div class="sb-note">Season total</div>
+    </div>
+    <div class="sb-cell">
+      <div class="sb-label">Passing TDs</div>
+      <div class="sb-value">25.8</div>
+      <div class="sb-note">Season total</div>
+    </div>
+    <div class="sb-cell">
+      <div class="sb-label">Rushing Yards</div>
+      <div class="sb-value">394</div>
+      <div class="sb-note">Season total</div>
+    </div>
+    <div class="sb-cell">
+      <div class="sb-label">Rushing TDs</div>
+      <div class="sb-value">4.2</div>
+      <div class="sb-note">Season total</div>
+    </div>
+  </div>
+
+  <div class="stat-block-label">Team Model vs. External Sources</div>
+  <div class="scoreboard">
+    <div class="sb-cell">
+      <div class="sb-label">Model Avg Wins</div>
+      <div class="sb-value">6.5</div>
+      <div class="sb-note">10,000-run simulation</div>
+    </div>
+    <div class="sb-cell">
+      <div class="sb-label">Market Win Total</div>
+      <div class="sb-value market">5.5</div>
+      <div class="sb-note">Sportsbook line, Over -138</div>
+    </div>
+    <div class="sb-cell">
+      <div class="sb-label">ESPN FPI Implied</div>
+      <div class="sb-value market">6.1</div>
+      <div class="sb-note">Avg per-game FPI, summed</div>
+    </div>
+  </div>
+</div>
+
+<div class="week-nav-wrap">
+  <div class="week-nav-label">Select a game →</div>
+  <div class="week-nav" id="weekNav"></div>
+</div>
+
+<div class="game-panel" id="gamePanel"></div>
+
+<div class="method">
+  <button class="method-toggle" id="methodToggle">
+    <span>Methodology &amp; assumptions</span>
+    <span id="methodChevron">＋</span>
+  </button>
+  <div class="method-body" id="methodBody">
+    <p><strong>Team strength &amp; win probability.</strong> Every team's rating comes from one single source:
+    Bill Connelly's 2026 preseason SP+ ratings, published on ESPN March 27, 2026 — the same publication date and
+    methodology for Vanderbilt (10.0, ranked 31st) and all 12 opponents. An earlier version of this model mixed
+    Vanderbilt's stale 2025 end-of-season rating with opponents' numbers from a different year; that mismatch
+    produced an unrealistic win total and was corrected once identified. Win probability for each game is
+    <code>norm.cdf(margin / 16.0)</code>, where margin is the SP+ differential plus a 2.5-point home-field
+    adjustment, and 16.0 is a standard-deviation estimate for FBS scoring margin, validated against a real,
+    published SP+ example (a 17.3-point projected margin corresponding to an actual 86% win probability).</p>
+
+    <p><strong>Validation against ESPN FPI.</strong> This model's per-game win probabilities were checked against
+    ESPN's own FPI predictions for Vanderbilt's 2026 schedule. Average absolute difference: 4.6 percentage points
+    per game; season win total, 6.5 (this model) vs. 6.1 (FPI-implied) vs. 5.5 (sportsbook line) vs. 6.9 (BCF
+    Toys' independent PFEI model). The two largest single-game gaps are Alabama and Ole Miss, where this model
+    favors Vanderbilt more than FPI does — likely because FPI incorporates player-level and roster-specific
+    factors that one aggregate team rating doesn't fully capture.</p>
+
+    <p><strong>Predicted scores</strong> use each team's actual Offense and Defense SP+ sub-ratings (same source
+    and date as above), combined with a real, sourced national scoring baseline: Vanderbilt actually scored 38.5
+    points per game and allowed 22.8 in 2025, and NCAA-audited national scoring has run in the 28–30 points/team
+    range for the past decade. The score's margin is locked to match the same margin driving the win probability
+    above, so the two numbers on a given game can never contradict each other.</p>
+
+    <p><strong>Curtis's season-long baseline</strong> (328 attempts) comes from a weighted blend of three
+    passing-volume scenarios (60% weight on Vanderbilt's 2024 pass volume, 30% on the 2024–2025 average, 10% on
+    2025's volume), reflecting that a true freshman likely sees a more protected game plan than Diego Pavia's
+    experienced 2025 season. Per-game efficiency rates (completion %, yards/attempt, TD rate, INT rate) are the
+    average across 21 historical blue-chip true-freshman-starter QBs dating back to 2010.</p>
+
+    <p><strong>Per-game distribution.</strong> Curtis's season baseline is spread across all 12 games and adjusted
+    three ways: (1) opponent strength nudges attempt volume and efficiency, on the assumption that Vanderbilt's
+    staff plays Curtis for development reps even in lopsided games rather than pulling him early — a deliberate
+    modeling choice, not a data-driven one; (2) a game-pace factor, derived from the game's own predicted combined
+    score, scales both volume and yards-per-attempt up in projected shootouts and down in projected grinds; (3)
+    Curtis's touchdown total is derived directly from Vanderbilt's own predicted score for that game (roughly 6.8
+    points per scoring drive, with a 50% passing share based on Vanderbilt's actual 2024–2025 rush/pass TD split),
+    so the score and the QB stat line are always internally consistent rather than two separate outputs that
+    happen to sit on the same page. The opponent-strength adjustment itself is directional and illustrative, not
+    statistically fit — a correlation test on the 21-QB comp set found no reliable relationship between opponent
+    strength and QB efficiency (all |r| &lt; 0.12), so it's stated here explicitly as a judgment call.</p>
+
+    <p><strong>Rushing projection (394 yards, 4.2 TD season baseline).</strong> Curtis's high school profile
+    (2,100+ rushing yards, 48 TDs, ~47 yards/game, scouts comparing his running style to Josh Allen) makes him a
+    real dual-threat, unlike several of the more pocket-bound QBs in the passing comp set. His rushing baseline
+    blends his own high-school per-game average (discounted 50% for the jump in competition and for sacks counting
+    against rushing yardage in college) with the 21-QB comp set's average rushing production. <strong>This piece
+    is built to a lighter standard than the passing model:</strong> only 5 of the 21 comps' rushing lines (Caleb
+    Williams, Bo Nix, Jayden Daniels, Deshaun Watson, Trevor Lawrence) were individually verified; the remaining
+    16 use reasoned estimates based on each player's known mobility profile (pocket passer vs. functional runner),
+    not per-player research. That's a real, stated limitation, not a hidden one.</p>
+
+    <p><strong>Known limitations.</strong> Austin Peay's rating is a reasoned estimate (FCS programs aren't in the
+    FBS SP+ table). The national scoring baseline (28.5) is a well-sourced estimate, not an exact recent-season
+    average. Curtis's playing-time assumption reflects one plausible coaching philosophy among several reasonable
+    ones. None of this is betting advice — it's a demonstration of build-your-own sports analytics modeling,
+    including the corrections made along the way.</p>
+  </div>
+</div>
+
+<footer>BUILT WITH COLLEGEFOOTBALLDATA.COM · SP+ RATINGS · A PORTFOLIO PROJECT, NOT BETTING ADVICE</footer>
+
+<script>
+const games = [{"week": 1, "opponent": "Austin Peay", "home": true, "opponent_rating": -22.0, "margin": 34.5, "win_prob": 0.984, "predicted_score_vandy": 43, "predicted_score_opp": 9, "curtis_att": 20, "curtis_comp": 13, "curtis_pct": 65.0, "curtis_yds": 161, "curtis_ypa": 8.0, "curtis_td": 3.2, "curtis_int": 0.4, "espn_fpi": 96.6, "curtis_rush_yds": 25, "curtis_rush_td": 0.28}, {"week": 2, "opponent": "Delaware", "home": true, "opponent_rating": -13.0, "margin": 25.5, "win_prob": 0.945, "predicted_score_vandy": 42, "predicted_score_opp": 16, "curtis_att": 22, "curtis_comp": 14, "curtis_pct": 63.6, "curtis_yds": 181, "curtis_ypa": 8.2, "curtis_td": 3.1, "curtis_int": 0.5, "espn_fpi": 90.0, "curtis_rush_yds": 28, "curtis_rush_td": 0.28}, {"week": 3, "opponent": "NC State", "home": true, "opponent_rating": 4.9, "margin": 7.6, "win_prob": 0.683, "predicted_score_vandy": 32, "predicted_score_opp": 25, "curtis_att": 27, "curtis_comp": 16, "curtis_pct": 59.3, "curtis_yds": 203, "curtis_ypa": 7.6, "curtis_td": 2.4, "curtis_int": 0.7, "espn_fpi": 71.4, "curtis_rush_yds": 33, "curtis_rush_td": 0.33}, {"week": 4, "opponent": "Auburn", "home": false, "opponent_rating": 11.2, "margin": -3.7, "win_prob": 0.409, "predicted_score_vandy": 24, "predicted_score_opp": 28, "curtis_att": 28, "curtis_comp": 16, "curtis_pct": 57.1, "curtis_yds": 202, "curtis_ypa": 7.3, "curtis_td": 1.8, "curtis_int": 0.7, "espn_fpi": 34.8, "curtis_rush_yds": 32, "curtis_rush_td": 0.36}, {"week": 5, "opponent": "Georgia", "home": false, "opponent_rating": 25.5, "margin": -18.0, "win_prob": 0.13, "predicted_score_vandy": 18, "predicted_score_opp": 36, "curtis_att": 31, "curtis_comp": 17, "curtis_pct": 54.8, "curtis_yds": 212, "curtis_ypa": 6.8, "curtis_td": 1.3, "curtis_int": 0.9, "espn_fpi": 9.8, "curtis_rush_yds": 37, "curtis_rush_td": 0.4}, {"week": 6, "opponent": "Ole Miss", "home": true, "opponent_rating": 15.9, "margin": -3.4, "win_prob": 0.416, "predicted_score_vandy": 26, "predicted_score_opp": 30, "curtis_att": 29, "curtis_comp": 17, "curtis_pct": 58.6, "curtis_yds": 212, "curtis_ypa": 7.2, "curtis_td": 1.9, "curtis_int": 0.8, "espn_fpi": 31.8, "curtis_rush_yds": 36, "curtis_rush_td": 0.38}, {"week": 7, "opponent": "Arkansas", "home": true, "opponent_rating": 5.0, "margin": 7.5, "win_prob": 0.68, "predicted_score_vandy": 34, "predicted_score_opp": 26, "curtis_att": 27, "curtis_comp": 17, "curtis_pct": 63.0, "curtis_yds": 209, "curtis_ypa": 7.7, "curtis_td": 2.5, "curtis_int": 0.7, "espn_fpi": 70.0, "curtis_rush_yds": 34, "curtis_rush_td": 0.33}, {"week": 8, "opponent": "Kentucky", "home": false, "opponent_rating": 3.8, "margin": 3.7, "win_prob": 0.591, "predicted_score_vandy": 28, "predicted_score_opp": 24, "curtis_att": 26, "curtis_comp": 16, "curtis_pct": 61.5, "curtis_yds": 195, "curtis_ypa": 7.6, "curtis_td": 2.1, "curtis_int": 0.6, "espn_fpi": 55.0, "curtis_rush_yds": 30, "curtis_rush_td": 0.33}, {"week": 10, "opponent": "Mississippi State", "home": false, "opponent_rating": 3.9, "margin": 3.6, "win_prob": 0.589, "predicted_score_vandy": 30, "predicted_score_opp": 27, "curtis_att": 27, "curtis_comp": 16, "curtis_pct": 59.3, "curtis_yds": 205, "curtis_ypa": 7.7, "curtis_td": 2.2, "curtis_int": 0.7, "espn_fpi": 62.2, "curtis_rush_yds": 33, "curtis_rush_td": 0.33}, {"week": 11, "opponent": "Alabama", "home": true, "opponent_rating": 18.2, "margin": -5.7, "win_prob": 0.361, "predicted_score_vandy": 22, "predicted_score_opp": 29, "curtis_att": 29, "curtis_comp": 17, "curtis_pct": 58.6, "curtis_yds": 203, "curtis_ypa": 7.0, "curtis_td": 1.6, "curtis_int": 0.8, "espn_fpi": 24.4, "curtis_rush_yds": 34, "curtis_rush_td": 0.39}, {"week": 12, "opponent": "Florida", "home": false, "opponent_rating": 14.9, "margin": -7.4, "win_prob": 0.322, "predicted_score_vandy": 22, "predicted_score_opp": 30, "curtis_att": 28, "curtis_comp": 17, "curtis_pct": 60.7, "curtis_yds": 204, "curtis_ypa": 7.2, "curtis_td": 1.6, "curtis_int": 0.8, "espn_fpi": 29.8, "curtis_rush_yds": 33, "curtis_rush_td": 0.37}, {"week": 13, "opponent": "Tennessee", "home": true, "opponent_rating": 16.0, "margin": -3.5, "win_prob": 0.413, "predicted_score_vandy": 28, "predicted_score_opp": 32, "curtis_att": 30, "curtis_comp": 17, "curtis_pct": 56.7, "curtis_yds": 220, "curtis_ypa": 7.3, "curtis_td": 2.1, "curtis_int": 0.8, "espn_fpi": 37.6, "curtis_rush_yds": 39, "curtis_rush_td": 0.38}];
+
+const nav = document.getElementById('weekNav');
+const panel = document.getElementById('gamePanel');
+
+function probColor(p) {
+  if (p >= 0.65) return 'var(--win)';
+  if (p >= 0.45) return 'var(--toss)';
+  return 'var(--loss)';
+}
+function probTagText(p) {
+  if (p >= 0.80) return 'Heavy favorite';
+  if (p >= 0.65) return 'Favorite';
+  if (p >= 0.45) return 'Toss-up';
+  if (p >= 0.30) return 'Underdog';
+  return 'Heavy underdog';
+}
+
+function renderNav(activeIdx) {
+  nav.innerHTML = '';
+  games.forEach((g, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'week-tab' + (i === activeIdx ? ' active' : '');
+    btn.innerHTML = `
+      <div class="wt-week">WK ${g.week}</div>
+      <div class="wt-opp">${g.opponent}</div>
+      <div class="wt-side">${g.home ? 'HOME' : 'AWAY'} · ${Math.round(g.win_prob*100)}% WIN</div>
+    `;
+    btn.onclick = () => render(i);
+    nav.appendChild(btn);
+  });
+}
+
+function render(idx) {
+  const g = games[idx];
+  renderNav(idx);
+
+  panel.innerHTML = `
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="matchup-title">VANDY<span class="vs">${g.home ? 'vs' : '@'}</span>${g.opponent.toUpperCase()}</div>
+          <div class="matchup-meta">WEEK ${g.week} · ${g.home ? 'NASHVILLE, TN' : 'AWAY'} · OPPONENT SP+ ${g.opponent_rating > 0 ? '+' : ''}${g.opponent_rating}</div>
+        </div>
+        <div class="predicted-score">
+          <div class="ps-label">Predicted score</div>
+          <div class="ps-value">VANDY ${g.predicted_score_vandy} – ${g.predicted_score_opp}</div>
+        </div>
+      </div>
+
+      <div class="prob-section">
+        <div class="prob-top">
+          <div class="prob-label">Vanderbilt win probability</div>
+          <div class="prob-pct" style="color:${probColor(g.win_prob)}">${(g.win_prob*100).toFixed(1)}%</div>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" style="width:${g.win_prob*100}%; background:${probColor(g.win_prob)}"></div>
+        </div>
+        <div class="prob-tag" style="background:${probColor(g.win_prob)}22; color:${probColor(g.win_prob)}; border:1px solid ${probColor(g.win_prob)}55">
+          ${probTagText(g.win_prob)}
+        </div>
+        <div class="fpi-compare">
+          <span>ESPN FPI: <strong>${g.espn_fpi.toFixed(1)}%</strong></span>
+          <span class="fpi-diff">(model ${g.win_prob*100 - g.espn_fpi >= 0 ? '+' : ''}${(g.win_prob*100 - g.espn_fpi).toFixed(1)} pts vs. FPI)</span>
+        </div>
+      </div>
+
+      <div class="curtis-section">
+        <div class="curtis-head">
+          <div class="curtis-title">Jared <span>Curtis</span> — projected stat line</div>
+          <div class="curtis-context">Derived from the 21-QB comp baseline, adjusted for this opponent's relative
+          strength within Vanderbilt's 2026 schedule.</div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-cell"><div class="stat-num">${g.curtis_comp}</div><div class="stat-key">Completions</div></div>
+          <div class="stat-cell"><div class="stat-num">${g.curtis_att}</div><div class="stat-key">Attempts</div></div>
+          <div class="stat-cell"><div class="stat-num">${g.curtis_pct}%</div><div class="stat-key">Comp %</div></div>
+          <div class="stat-cell"><div class="stat-num">${g.curtis_yds}</div><div class="stat-key">Pass Yards</div></div>
+          <div class="stat-cell"><div class="stat-num">${g.curtis_td}</div><div class="stat-key">Pass TD</div></div>
+          <div class="stat-cell"><div class="stat-num">${g.curtis_int}</div><div class="stat-key">INT</div></div>
+        </div>
+        <div class="stat-grid rush-grid" style="margin-top:10px;">
+          <div class="stat-cell"><div class="stat-num">${g.curtis_rush_yds}</div><div class="stat-key">Rush Yards</div></div>
+          <div class="stat-cell"><div class="stat-num">${g.curtis_rush_td}</div><div class="stat-key">Rush TD</div></div>
+          <div class="stat-cell"><div class="stat-num">${g.curtis_yds + g.curtis_rush_yds}</div><div class="stat-key">Total Yards</div></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+render(0);
+
+document.getElementById('methodToggle').onclick = () => {
+  const body = document.getElementById('methodBody');
+  const chev = document.getElementById('methodChevron');
+  body.classList.toggle('open');
+  chev.textContent = body.classList.contains('open') ? '−' : '＋';
+};
+</script>
+
+</body>
+</html>
